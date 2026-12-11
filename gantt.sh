@@ -12,7 +12,6 @@ _gantt_rep() {
     printf '%s' "$out"
 }
 
-# Result goes to GANTT_L[] GANTT_S[] GANTT_E[].
 _gantt_build() {
     GANTT_L=(); GANTT_S=(); GANTT_E=()
     local k last
@@ -34,7 +33,7 @@ print_sequence() {
     _gantt_build
     local k out="" first=1
     for (( k = 0; k < ${#GANTT_L[@]}; k++ )); do
-        [[ ${GANTT_L[k]} == IDLE ]] && continue      # idle time is not a served process
+        [[ ${GANTT_L[k]} == IDLE ]] && continue      
         if (( first )); then first=0; else out+=" -> "; fi
         out+="$(_gantt_name "${GANTT_L[k]}")"
     done
@@ -87,7 +86,6 @@ print_gantt() {
     _gantt_flush
 }
 
-# Run directly (bash gantt.sh) to see a demo with sample data.
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     SCHED_LABEL=(IDLE 1 3 2 1); SCHED_START=(0 2 6 9 12); SCHED_END=(2 6 9 12 14)
     print_sequence
