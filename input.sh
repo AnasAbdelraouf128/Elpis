@@ -3,7 +3,6 @@ PIDS=(); AT=(); BT=(); PRIO=()
 
 reset_processes() { PIDS=(); AT=(); BT=(); PRIO=(); }
 
-# fixed: 10# forces base 10, before this "08" or "09" crashed because bash read it as octal
 is_int() { [[ $1 =~ ^[0-9]{1,9}$ ]]; }
 is_pos() { is_int "$1" && (( 10#$1 > 0 )); }
 norm() { printf '%d' "$((10#$1))"; }
@@ -63,7 +62,6 @@ read_processes() {
         done
         bt=$(norm "$bt")
 
-        # fixed: removed the 0-10 priority limit because the project doesn't ask for it
         while :; do
             printf '  Priority (higher number = higher priority): '
             read -r pr || return 1
