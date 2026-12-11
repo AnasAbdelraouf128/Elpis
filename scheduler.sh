@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
 
-# How it works (M3 - Ahmed Mahmud owns this file and can edit it freely):
-# It is non-preemptive priority scheduling. At every step it looks at the processes
-# that already arrived and picks the one with the highest priority number. If priorities
-# are equal, the shortest burst time goes first (SJF), then the earlier arrival.
-# If nobody has arrived yet, the CPU stays IDLE until the next arrival.
-# It fills SCHED_LABEL / SCHED_START / SCHED_END (used by gantt.sh) and CT (used by metrics.sh).
-# If you change it, please keep those four array names so the other files keep working.
+
 
 SCHED_LABEL=(); SCHED_START=(); SCHED_END=(); CT=()
 
@@ -21,7 +15,6 @@ schedule_processes() {
     done
 
     while (( finished < n )); do
-        # Find the best arrived, unfinished process.
         best=-1
         for (( i = 0; i < n; i++ )); do
             (( is_done[i] == 1 )) && continue
@@ -40,7 +33,6 @@ schedule_processes() {
         done
 
         if (( best == -1 )); then
-            # Nobody has arrived yet: CPU is idle until the next arrival.
             next_at=-1
             for (( i = 0; i < n; i++ )); do
                 (( is_done[i] == 1 )) && continue
