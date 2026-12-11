@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 PIDS=(); AT=(); BT=(); PRIO=()
-MIN_PRIORITY=0
-MAX_PRIORITY=10
 
 reset_processes() { PIDS=(); AT=(); BT=(); PRIO=(); }
 
-is_int() { [[ $1 =~ ^[0-9]+$ ]]; }
-is_pos() { [[ $1 =~ ^[0-9]+$ ]] && (( $1 > 0 )); }
+# fixed: 10# forces base 10, before this "08" or "09" crashed because bash read it as octal
+is_int() { [[ $1 =~ ^[0-9]{1,9}$ ]]; }
+is_pos() { is_int "$1" && (( 10#$1 > 0 )); }
+norm() { printf '%d' "$((10#$1))"; }
 
 pid_exists() {
     local p
@@ -26,6 +26,7 @@ read_processes() {
         is_pos "$n" && break
         printf 'Invalid: number of processes must be a positive integer.\n' >&2
     done
+    n=$(norm "$n")
 
     for (( i = 0; i < n; i++ )); do
         printf '\nProcess %d of %d\n' "$((i+1))" "$n"
@@ -35,10 +36,14 @@ read_processes() {
             read -r pid || return 1
             if ! is_int "$pid"; then
                 printf '  Invalid PID: must be a non-negative integer.\n' >&2
-            elif pid_exists "$pid"; then
-                printf '  Duplicate PID %s: PIDs must be unique.\n' "$pid" >&2
             else
-                break
+                # fixed: remove leading zeros first so "01" and "1" count as the same PID
+                pid=$(norm "$pid")
+                if pid_exists "$pid"; then
+                    printf '  Duplicate PID %s: PIDs must be unique.\n' "$pid" >&2
+                else
+                    break
+                fi
             fi
         done
 
@@ -48,6 +53,7 @@ read_processes() {
             is_int "$at" && break
             printf '  Invalid arrival time: must be a non-negative integer.\n' >&2
         done
+        at=$(norm "$at")
 
         while :; do
             printf '  Burst time (BT): '
@@ -55,16 +61,16 @@ read_processes() {
             is_pos "$bt" && break
             printf '  Invalid burst time: must be greater than 0.\n' >&2
         done
+        bt=$(norm "$bt")
 
+        # fixed: removed the 0-10 priority limit because the project doesn't ask for it
         while :; do
-            printf '  Priority (%d-%d): ' "$MIN_PRIORITY" "$MAX_PRIORITY"
+            printf '  Priority (higher number = higher priority): '
             read -r pr || return 1
-            if is_int "$pr" && (( pr >= MIN_PRIORITY && pr <= MAX_PRIORITY )); then
-                break
-            fi
-            printf '  Invalid priority: must be an integer between %d and %d.\n' \
-                "$MIN_PRIORITY" "$MAX_PRIORITY" >&2
+            is_int "$pr" && break
+            printf '  Invalid priority: must be a non-negative integer.\n' >&2
         done
+        pr=$(norm "$pr")
 
         PIDS+=("$pid"); AT+=("$at"); BT+=("$bt"); PRIO+=("$pr")
     done
